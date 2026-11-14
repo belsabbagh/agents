@@ -13,7 +13,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_AGENTS=(opencode codex claude)
+ALL_AGENTS=(opencode codex claude omp)
 HOOK_NAME="block-nonrg-grep.sh"
 
 DRY_RUN=0
@@ -57,12 +57,14 @@ agent_home() { case "$1" in
   opencode) echo "$HOME/.config/opencode" ;;
   codex)    echo "$HOME/.codex" ;;
   claude)   echo "$HOME/.claude" ;;
+  omp)      echo "$HOME/.omp/agent" ;;
 esac; }
 
 instructions_name() { case "$1" in claude) echo "CLAUDE.md" ;; *) echo "AGENTS.md" ;; esac; }
 
 skills_home() { case "$1" in
   codex) echo "$HOME/.agents/skills" ;;        # codex's native user-scope skills dir
+  omp)   echo "$HOME/.omp/agent/skills" ;;
   *)     echo "$(agent_home "$1")/skills" ;;
 esac; }
 
@@ -111,7 +113,7 @@ for a in "${AGENTS[@]}"; do
   for s in "${SKILLS[@]}"; do
     link "$REPO_DIR/skills/$s" "$(skills_home "$a")/$s"
   done
-  # Subagent definitions: markdown format shared by opencode and claude.
+  # Subagent definitions: markdown format shared by opencode, claude, and omp.
   # Codex uses TOML agent files — skipped (see README).
   if [ "$a" != "codex" ] && [ -d "$REPO_DIR/agents" ]; then
     for f in "$REPO_DIR"/agents/*.md; do
@@ -122,6 +124,13 @@ for a in "${AGENTS[@]}"; do
   if [ "$a" = "claude" ] && [ -f "$REPO_DIR/hooks/$HOOK_NAME" ]; then
     link "$REPO_DIR/hooks/$HOOK_NAME" "$home/hooks/$HOOK_NAME"
     register_claude_hook
+  fi
+  if [ "$a" = "omp" ] && [ -f "$REPO_DIR/hooks/$HOOK_NAME" ]; then
+    link "$REPO_DIR/hooks/$HOOK_NAME" "$home/hooks/pre/$HOOK_NAME"
+  fi
+  # Sticky rules: omp-only layer (subagents see RULES.md, never AGENTS.md).
+  if [ "$a" = "omp" ] && [ -f "$REPO_DIR/RULES.md" ]; then
+    link "$REPO_DIR/RULES.md" "$home/RULES.md"
   fi
 done
 

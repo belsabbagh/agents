@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_AGENTS=(opencode codex claude)
+ALL_AGENTS=(opencode codex claude omp)
 
 DRY_RUN=0
 AGENTS=()
@@ -49,12 +49,14 @@ agent_home() { case "$1" in
   opencode) echo "$HOME/.config/opencode" ;;
   codex)    echo "$HOME/.codex" ;;
   claude)   echo "$HOME/.claude" ;;
+  omp)      echo "$HOME/.omp/agent" ;;
 esac; }
 
 instructions_name() { case "$1" in claude) echo "CLAUDE.md" ;; *) echo "AGENTS.md" ;; esac; }
 
 skills_home() { case "$1" in
   codex) echo "$HOME/.agents/skills" ;;
+  omp)   echo "$HOME/.omp/agent/skills" ;;
   *)     echo "$(agent_home "$1")/skills" ;;
 esac; }
 
@@ -90,6 +92,7 @@ for a in "${AGENTS[@]}"; do
       done
     fi
     [ "$a" = "claude" ] && unlink "$home/hooks/block-nonrg-grep.sh"
+    [ "$a" = "omp" ] && unlink "$home/hooks/pre/block-nonrg-grep.sh"
   fi
 done
 
