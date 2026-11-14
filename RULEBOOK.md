@@ -240,8 +240,9 @@ so the model isn't surprised, but the *enforcement* is the hook, not the sentenc
 
 ## 10. Delegation and subagent orchestration
 
-Derived from `docs/delegation.md` (sourced, dated 2026-11-14). Rules for dispatching work to
-subagents; the agent-side contract lives in `agents/*.md`, the sticky minimum in `RULES.md`.
+Derived from `docs/delegation.md` and `docs/agent-hierarchy.md` (sourced, dated 2026-11-14).
+Rules for dispatching work to subagents; the agent-side contract lives in `agents/*.md`, the
+sticky minimum in `RULES.md`.
 
 10.1. **The delegation gate.** A slice is delegatable iff all four pass: compression (output
 tiny relative to doing it inline), disjoint writes, no fragmented implicit decisions,
@@ -291,6 +292,16 @@ clean-context critic / read-only scout), explicit "Not for" boundary per definit
 duplicating the harness's built-in scout/reviewer inventory. The orchestration procedure
 becomes a skill only when it demonstrably fires in practice (§7.1); until then its mandatory
 minimum lives in RULES.md.
+
+10.11. **Hierarchy depth is a cost.** Default to one coordinator + bounded specialists
+(§10.3). Add a domain-orchestrator tier (top orchestrator → domain orchestrators →
+specialists) ONLY when the routing surface outgrows one coordinator — attention dilution
+degrades routing accuracy before the context window runs out (Red Hat, 2026-10). NEVER
+exceed three levels; every extra level is latency plus context loss per hop. One responder
+to the user: exactly one final response per request, synthesized by the orchestrator.
+Separate planning from execution; bound handoffs and iteration loops; give each agent a
+non-overlapping knowledge/tool surface. Adding agents for sophistication is the documented
+antipattern — roster changes MUST pass §10.10. Full evidence: `docs/agent-hierarchy.md`.
 
 ## 11. Open items
 

@@ -7,6 +7,8 @@ One global setup for [opencode](https://opencode.ai), [Codex](https://developers
 ```
 AGENTS.md     Global instructions, symlinked into all four tools
 RULES.md      Sticky rules (omp only: every request, subagents included, survives compaction)
+RULEBOOK.md   How the setup is decided (layer model, derived rules)
+docs/         Sourced evidence bases (per-tool facts, delegation, agent hierarchy)
 skills/       Agent Skills (agentskills.io spec), one <name>/SKILL.md per skill
 agents/       Subagent definitions (markdown; opencode, claude, omp)
 hooks/        Hook scripts (claude: hooks/, omp: hooks/pre/)
