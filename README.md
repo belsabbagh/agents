@@ -1,17 +1,18 @@
 # agents
 
-One global setup for [opencode](https://opencode.ai), [Codex](https://developers.openai.com/codex), [Claude Code](https://code.claude.com), and [oh-my-pi (omp)](https://omp.sh) — a shared instruction file (`AGENTS.md`), a skill collection, and an install script that symlinks everything into each tool's global config. No duplication: edit here once, every tool on every machine follows.
+One global setup for [opencode](https://opencode.ai), [Codex](https://developers.openai.com/codex), [Claude Code](https://code.claude.com), [oh-my-pi (omp)](https://omp.sh), and [pi](https://pi.dev) — a shared instruction file (`AGENTS.md`), a skill collection, and an install script that symlinks everything into each tool's global config. No duplication: edit here once, every tool on every machine follows.
 
 ## Layout
 
 ```
-AGENTS.md     Global instructions, symlinked into all four tools
+AGENTS.md     Global instructions, symlinked into all five tools
 RULES.md      Sticky rules (omp only: every request, subagents included, survives compaction)
 RULEBOOK.md   How the setup is decided (layer model, derived rules)
 docs/         Sourced evidence bases (per-tool facts, delegation, agent hierarchy)
 skills/       Agent Skills (agentskills.io spec), one <name>/SKILL.md per skill
 agents/       Subagent definitions (markdown; opencode, claude, omp)
 hooks/        Hook scripts (claude: hooks/, omp: hooks/pre/)
+pi/           pi extras: statusline + memory extensions, bun bridge, theme, merge templates
 install.sh    Symlink everything into place (see below)
 uninstall.sh  Remove the symlinks
 ```
@@ -38,15 +39,24 @@ Updating on any machine is `git pull` — symlinks mean no reinstall. New skills
 
 ## What goes where
 
-| Repo path | opencode | codex | claude code | oh-my-pi (omp) |
-|---|---|---|---|---|
-| `AGENTS.md` | `~/.config/opencode/AGENTS.md` | `~/.codex/AGENTS.md` | `~/.claude/CLAUDE.md` | `~/.omp/agent/AGENTS.md` |
-| `skills/<name>/` | `~/.config/opencode/skills/` | `~/.agents/skills/` | `~/.claude/skills/` | `~/.omp/agent/skills/` |
-| `agents/*.md` | `~/.config/opencode/agents/` | — (codex uses TOML) | `~/.claude/agents/` | `~/.omp/agent/agents/` |
-| `hooks/*.sh` | — | — | `~/.claude/hooks/` (+ registered in `settings.json`) | `~/.omp/agent/hooks/pre/` |
-| `RULES.md` | — | — | — | `~/.omp/agent/RULES.md` |
+| Repo path | opencode | codex | claude code | oh-my-pi (omp) | pi |
+|---|---|---|---|---|---|
+| `AGENTS.md` | `~/.config/opencode/AGENTS.md` | `~/.codex/AGENTS.md` | `~/.claude/CLAUDE.md` | `~/.omp/agent/AGENTS.md` | `~/.pi/agent/AGENTS.md` |
+| `skills/<name>/` | `~/.config/opencode/skills/` | `~/.agents/skills/` | `~/.claude/skills/` | `~/.omp/agent/skills/` | `~/.pi/agent/skills/` |
+| `agents/*.md` | `~/.config/opencode/agents/` | — (codex uses TOML) | `~/.claude/agents/` | `~/.omp/agent/agents/` | `~/.pi/agent/agents/` |
+| `hooks/*.sh` | — | — | `~/.claude/hooks/` (+ registered in `settings.json`) | `~/.omp/agent/hooks/pre/` | — |
+| `RULES.md` | — | — | — | `~/.omp/agent/RULES.md` | — |
+| `pi/extensions/*.ts` | — | — | — | — | `~/.pi/agent/extensions/` |
+| `pi/bin/*.ts` | — | — | — | — | `~/.pi/agent/bin/` |
+| `pi/themes/*.json` | — | — | — | — | `~/.pi/agent/themes/` |
+| `pi/mcp.template.json` | — | — | — | — | merged into `~/.pi/agent/mcp.json` |
+| `pi/settings.fragment.json` | — | — | — | — | merged into `~/.pi/agent/settings.json` |
 
-All locations are each tool's documented global/user scope. Codex and opencode both read `~/.agents/skills/` natively; opencode additionally reads its own config dir, which is what we use for it. omp reads skills from `~/.omp/agent/skills/` and agents from `~/.omp/agent/agents/`.
+All locations are each tool's documented global/user scope. Codex and opencode both read `~/.agents/skills/` natively; opencode additionally reads its own config dir, which is what we use for it. omp reads skills from `~/.omp/agent/skills/` and agents from `~/.omp/agent/agents/`. pi reads `AGENTS.md`, `skills/`, `agents/`, `extensions/` and `themes/` from its agent dir.
+
+### pi extras
+
+`pi/` carries things no package provides: an omp-style status line (thinking level in the model-icon slot, git counters, live opencode-go quota with reset countdowns), a mnemopi memory backend for pi (omp's fact-extraction prompt, per-project banks, recall injection, transcript cards), the Bun bridge those need, and a gruvbox theme built from omp's own defaults. Extensions, bridge and theme are symlinked; `mcp.json` and `settings.json` are **merged additively** — missing keys are added, hand edits are never overwritten. Details and env knobs: [`pi/README.md`](pi/README.md).
 
 ## Authoring conventions
 

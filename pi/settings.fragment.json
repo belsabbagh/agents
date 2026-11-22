@@ -1,0 +1,8 @@
+{
+  "theme": "gruvbox-omp",
+  "defaultTools": ["+codemode", "+grep", "+find"],
+  "showCacheMissNotices": true,
+  "steeringMode": "all",
+  "followUpMode": "all",
+  "terminal": { "showTerminalProgress": true }
+}

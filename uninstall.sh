@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_AGENTS=(opencode codex claude omp)
+ALL_AGENTS=(opencode codex claude omp pi)
 
 DRY_RUN=0
 AGENTS=()
@@ -50,6 +50,7 @@ agent_home() { case "$1" in
   codex)    echo "$HOME/.codex" ;;
   claude)   echo "$HOME/.claude" ;;
   omp)      echo "$HOME/.omp/agent" ;;
+  pi)       echo "$HOME/.pi/agent" ;;
 esac; }
 
 instructions_name() { case "$1" in claude) echo "CLAUDE.md" ;; *) echo "AGENTS.md" ;; esac; }
@@ -93,8 +94,17 @@ for a in "${AGENTS[@]}"; do
     fi
     [ "$a" = "claude" ] && unlink "$home/hooks/block-nonrg-grep.sh"
     [ "$a" = "omp" ] && unlink "$home/hooks/pre/block-nonrg-grep.sh"
+    # pi extras: extensions, bridge and theme are symlinks into this repo.
+    if [ "$a" = "pi" ]; then
+      for d in extensions bin themes; do
+        for f in "$home/$d"/*; do
+          [ -e "$f" ] || [ -L "$f" ] || continue
+          unlink "$f"
+        done
+      done
+    fi
   fi
 done
 
 printf 'done.%s\n' "$([ "$DRY_RUN" -eq 1 ] && printf ' (dry-run — nothing changed)')"
-printf 'note: the claude hook entry in ~/.claude/settings.json (if any) and .bak backups were left untouched.\n'
+printf 'note: the claude hook entry in ~/.claude/settings.json (if any), the pi mcp.json/settings.json\nmerges, and .bak backups were left untouched.\n'

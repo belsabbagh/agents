@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "mnemopi": {
+      "command": "/usr/bin/bun",
+      "args": [
+        "__HOME__/.bun/install/global/node_modules/@oh-my-pi/pi-mnemopi/src/cli.ts",
+        "mcp"
+      ],
+      "env": {
+        "MNEMOPI_DATA_DIR": "__HOME__/.omp/agent/memories/mnemopi"
+      },
+      "description": "Durable long-term memory (mnemopi): store, recall, update and forget facts across sessions and projects.",
+      "exposure": "codemode",
+      "timeout": 120
+    }
+  }
+}
